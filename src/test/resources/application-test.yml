@@ -6,14 +6,56 @@ spring:
     name: franchise-service-test
   data:
     mongodb:
+      uri: mongodb+srv://franchise_project_db_user:franchise_nequi@sdicelis-cluster.y1iymd7.mongodb.net/franchise_db?retryWrites=true&w=majority&appName=sdicelis-cluster
+      database: franchise_db
       auto-index-creation: true
+
+logging:
+  level:
+    "[com.nequi.franchise]": DEBUG
+    "[org.springframework.data.mongodb]": WARN
+    "[org.springframework.web.reactive]": WARN
+    "[reactor.netty]": WARN
+    "[org.mongodb.driver]": WARN
+    "[com.mongodb]": WARN
+    "[org.springframework.boot.autoconfigure.mongo]": WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/franchise-service-test.log
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 30
+
+springdoc:
+  api-docs:
+    path: /api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+    tryItOutEnabled: true
+    filter: true
+    displayRequestDuration: true
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+  writer-with-default-pretty-printer: true
 
 management:
   endpoints:
     web:
       exposure:
         include: "health"
-
-logging:
-  level:
-    com.nequi.franchise: DEBUG
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+      probes:
+        enabled: true
+  health:
+    mongo:
+      enabled: true
