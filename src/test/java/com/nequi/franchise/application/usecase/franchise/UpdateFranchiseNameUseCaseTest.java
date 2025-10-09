@@ -117,4 +117,46 @@ class UpdateFranchiseNameUseCaseTest {
                 .expectError(ValidationException.class)
                 .verify();
     }
+
+    @Test
+    void shouldUpdateFranchiseNameWhenSameName() {
+        // Given
+        String franchiseId = "123";
+        String sameName = "Same Name";
+        Franchise existingFranchise = Franchise.builder()
+                .id(franchiseId)
+                .name(sameName)
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .build();
+
+        when(franchiseRepository.findById(franchiseId)).thenReturn(Mono.just(existingFranchise));
+        when(franchiseRepository.save(any(Franchise.class))).thenReturn(Mono.just(existingFranchise));
+
+        // When & Then
+        StepVerifier.create(updateFranchiseNameUseCase.execute(franchiseId, sameName))
+                .expectNext(existingFranchise)
+                .verifyComplete();
+    }
+
+    @Test
+    void shouldThrowExceptionWhenNewNameAlreadyExists() {
+        // Given
+        String franchiseId = "123";
+        String newName = "Existing Name";
+        Franchise existingFranchise = Franchise.builder()
+                .id(franchiseId)
+                .name("Old Name")
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .build();
+
+        when(franchiseRepository.findById(franchiseId)).thenReturn(Mono.just(existingFranchise));
+        when(franchiseRepository.existsByName(newName)).thenReturn(Mono.just(true));
+
+        // When & Then
+        StepVerifier.create(updateFranchiseNameUseCase.execute(franchiseId, newName))
+                .expectError(DuplicateEntityException.class)
+                .verify();
+    }
 }

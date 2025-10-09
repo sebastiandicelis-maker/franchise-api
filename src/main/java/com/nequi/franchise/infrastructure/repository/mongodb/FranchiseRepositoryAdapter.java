@@ -95,4 +95,14 @@ public class FranchiseRepositoryAdapter implements FranchiseRepository {
         return mongoTemplate.exists(query, FranchiseEntity.class)
                 .doOnSuccess(exists -> log.debug("Franchise exists with name {}: {}", name, exists));
     }
+    
+    @Override
+    public Mono<Boolean> existsById(String id) {
+        log.debug("Checking if franchise exists by ID: {}", id);
+        
+        Query query = new Query(Criteria.where("_id").is(id));
+        
+        return mongoTemplate.exists(query, FranchiseEntity.class)
+                .doOnSuccess(exists -> log.debug("Franchise exists with ID {}: {}", id, exists));
+    }
 }
