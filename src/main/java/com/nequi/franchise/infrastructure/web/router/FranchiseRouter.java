@@ -91,6 +91,34 @@ public class FranchiseRouter {
                     @ApiResponse(responseCode = "409", description = "Franchise with same name already exists")
                 }
             )
+        ),
+        @RouterOperation(
+            path = "/api/v1/franchises/{franchiseId}/top-stock-products",
+            method = RequestMethod.GET,
+            operation = @Operation(
+                operationId = "getTopStockProducts",
+                summary = "Get top stock products by franchise",
+                description = "Gets the product with highest stock for each branch in a franchise",
+                parameters = {
+                    @Parameter(
+                        name = "franchiseId",
+                        description = "Franchise ID",
+                        required = true,
+                        in = ParameterIn.PATH
+                    )
+                },
+                responses = {
+                    @ApiResponse(
+                        responseCode = "200",
+                        description = "Top stock products retrieved successfully",
+                        content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = com.nequi.franchise.infrastructure.web.dto.response.TopStockProductResponse.class)
+                        )
+                    ),
+                    @ApiResponse(responseCode = "404", description = "Franchise not found")
+                }
+            )
         )
     })
     public RouterFunction<ServerResponse> franchiseRoutes(FranchiseHandler franchiseHandler) {
@@ -101,6 +129,8 @@ public class FranchiseRouter {
                 .PUT("/api/v1/franchises/{franchiseId}/name", 
                     accept(MediaType.APPLICATION_JSON), 
                     franchiseHandler::updateFranchiseName)
+                .GET("/api/v1/franchises/{franchiseId}/top-stock-products", 
+                    franchiseHandler::getTopStockProducts)
                 .build();
     }
 }

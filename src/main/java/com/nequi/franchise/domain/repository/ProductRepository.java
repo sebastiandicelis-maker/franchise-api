@@ -1,6 +1,8 @@
 package com.nequi.franchise.domain.repository;
 
 import com.nequi.franchise.domain.model.product.Product;
+import com.nequi.franchise.domain.model.product.TopStockProduct;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 public interface ProductRepository {
@@ -48,4 +50,12 @@ public interface ProductRepository {
      * @return Mono<Boolean> true if exists, false otherwise
      */
     Mono<Boolean> existsByNameAndBranchId(String name, String branchId);
+    
+    /**
+     * Find the product with the highest stock for each branch in a franchise
+     * This method performs aggregation to get the top stock product per branch
+     * @param franchiseId the franchise ID
+     * @return Flux of TopStockProduct containing branch and product information
+     */
+    Flux<TopStockProduct> findTopStockProductsByFranchiseId(String franchiseId);
 }
