@@ -16,4 +16,9 @@ public class BranchNotFoundException extends DomainException {
         return new BranchNotFoundException(String.format("%s not found with name '%s' in franchise ID: %s", 
             ENTITY_TYPE, name, franchiseId));
     }
+    
+    public static BranchNotFoundException inFranchise(String branchId, String franchiseId) {
+        return new BranchNotFoundException(String.format("%s with ID '%s' does not belong to franchise ID: %s", 
+            ENTITY_TYPE, branchId, franchiseId));
+    }
 }
