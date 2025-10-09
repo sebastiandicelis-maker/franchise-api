@@ -1,0 +1,10 @@
+services:
+  franchise-api:
+    image: eclipse-temurin:17-jre
+    container_name: franchise-api
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./build/libs/franchise-service-project-0.0.1-SNAPSHOT.jar:/app/app.jar
+    working_dir: /app
+    command: ["java", "-jar", "app.jar"]
