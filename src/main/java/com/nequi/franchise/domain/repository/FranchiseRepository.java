@@ -17,4 +17,6 @@ public interface FranchiseRepository {
     Mono<Void> deleteById(String id);
     
     Mono<Boolean> existsByName(String name);
+    
+    Mono<Boolean> existsById(String id);
 }

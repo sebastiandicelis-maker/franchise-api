@@ -9,4 +9,8 @@ public class DuplicateEntityException extends DomainException {
     public static DuplicateEntityException franchise(String name) {
         return new DuplicateEntityException("Franchise", "name '" + name + "'");
     }
+    
+    public static DuplicateEntityException branch(String name, String franchiseId) {
+        return new DuplicateEntityException("Branch", "name '" + name + "' in franchise ID '" + franchiseId + "'");
+    }
 }
