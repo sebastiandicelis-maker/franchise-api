@@ -1,15 +1,19 @@
 package com.nequi.franchise.infrastructure.repository.mongodb;
 
 import com.nequi.franchise.domain.model.product.Product;
+import com.nequi.franchise.domain.model.product.TopStockProduct;
 import com.nequi.franchise.domain.repository.ProductRepository;
+import com.nequi.franchise.infrastructure.repository.entity.BranchEntity;
 import com.nequi.franchise.infrastructure.repository.entity.ProductEntity;
 import com.nequi.franchise.infrastructure.repository.mapper.ProductMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @Slf4j
@@ -76,5 +80,32 @@ public class ProductRepositoryAdapter implements ProductRepository {
         return mongoTemplate.exists(query, ProductEntity.class)
                 .doOnSuccess(exists -> log.debug("Product exists with name '{}' in branch {}: {}", name, branchId, exists))
                 .doOnError(error -> log.error("Error checking product existence: {}", error.getMessage()));
+    }
+    
+    @Override
+    public Flux<TopStockProduct> findTopStockProductsByFranchiseId(String franchiseId) {
+        log.debug("Finding top stock products by franchise ID: {}", franchiseId);
+        
+        // First, get all branches for the franchise
+        Query branchQuery = new Query(Criteria.where("franchiseId").is(franchiseId));
+        
+        return mongoTemplate.find(branchQuery, BranchEntity.class)
+                .flatMap(branch -> {
+                    // For each branch, find the product with highest stock
+                    Query productQuery = new Query(Criteria.where("branchId").is(branch.getId()));
+                    productQuery.with(Sort.by(Sort.Direction.DESC, "stock"));
+                    productQuery.limit(1);
+                    
+                    return mongoTemplate.findOne(productQuery, ProductEntity.class)
+                            .map(product -> TopStockProduct.builder()
+                                    .branchId(branch.getId())
+                                    .branchName(branch.getName())
+                                    .productId(product.getId())
+                                    .productName(product.getName())
+                                    .stock(product.getStock())
+                                    .build());
+                })
+                .doOnComplete(() -> log.debug("Retrieved top stock products for franchise: {}", franchiseId))
+                .doOnError(error -> log.error("Error finding top stock products: {}", error.getMessage()));
     }
 }
