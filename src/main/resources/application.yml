@@ -45,17 +45,87 @@ springdoc:
   writer-with-default-pretty-printer: true
 
 management:
+  tracing:
+    sampling:
+      probability: 0.0
+    baggage:
+      correlation:
+        fields:
+          - messageId
+          - x-message-id
+      remote-fields: messageId,x-message-id
   endpoints:
     web:
       exposure:
-        include: "health"
-      base-path: /actuator
+        include: health, metrics, loggers
+      base-path: /
+      path-mapping:
+        health: actuator/health
+        metrics: actuator/metrics
+        loggers: franchise-api/actuator/loggers
   endpoint:
     health:
-      show-details: always
-      show-components: always
       probes:
-        enabled: true
+        enabled: false
+      show-details: "always"
   health:
+    circuitbreakers:
+      enabled: true
+    diskspace:
+      enabled: false
     mongo:
       enabled: true
+    ping:
+      enabled: false
+    refresh:
+      enabled: false
+
+resilience4j.circuitbreaker:
+  circuit-breaker-aspect-order: 1
+  configs:
+    default:
+      register-health-indicator: true
+  instances:
+    franchiseService:
+      base-config: default
+      failure-rate-threshold: 50
+      slow-call-rate-threshold: 50
+      slow-call-duration-threshold: 2s
+      sliding-window-size: 10
+      minimum-number-of-calls: 5
+      wait-duration-in-open-state: 30s
+      max-wait-duration-in-half-open-state: 5s
+      permitted-number-of-calls-in-half-open-state: 2
+      automatic-transition-from-open-to-half-open-enabled: false
+      record-exceptions: 
+        - org.springframework.data.mongodb.UncategorizedMongoDbException
+        - com.mongodb.MongoException
+      ignore-exceptions: com.nequi.franchise.domain.exceptions.BusinessException
+
+resilience4j:
+  retry:
+    configs:
+      default:
+        maxAttempts: 3
+        waitDuration: 1000ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2.0
+        maxWaitDuration: 10000ms
+        initialInterval: 500ms
+    instances:
+      franchiseService:
+        maxAttempts: 3
+        waitDuration: 1000ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 1.5
+        maxWaitDuration: 10000ms
+        initialInterval: 500ms
+  bulkhead:
+    configs:
+      default:
+        maxConcurrentCalls: 10
+        maxWaitDuration: 500ms
+    instances:
+      franchiseService:
+        maxConcurrentCalls: 10
+        maxWaitDuration: 500ms

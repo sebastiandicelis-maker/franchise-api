@@ -1,0 +1,77 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.3.6'
+	id 'io.spring.dependency-management' version '1.1.6'
+}
+
+group = 'co.com.nequi.franchise'
+version = '0.0.1-SNAPSHOT'
+description = 'SpringBoot API for franchise management'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+ext {
+	set('springCloudVersion', "2023.0.4")
+}
+
+dependencies {
+	// Spring WebFlux for reactive programming
+	implementation 'org.springframework.boot:spring-boot-starter-webflux'
+	
+	// MongoDB Reactive support
+	implementation 'org.springframework.boot:spring-boot-starter-data-mongodb-reactive'
+	
+	// Validation support
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	
+	// Actuator for health checks and monitoring
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	
+	// OpenAPI/Swagger documentation
+	implementation 'org.springdoc:springdoc-openapi-starter-webflux-ui:2.3.0'
+	
+	// Resilience4j for circuit breaker, retry, and bulkhead patterns
+	implementation 'io.github.resilience4j:resilience4j-spring-boot2:2.2.0'
+	implementation 'io.github.resilience4j:resilience4j-reactor:2.2.0'
+	implementation 'io.github.resilience4j:resilience4j-retry'
+	implementation 'io.github.resilience4j:resilience4j-bulkhead'
+	implementation 'org.springframework.boot:spring-boot-starter-aop'
+	
+	// Tracing and monitoring
+	implementation 'io.micrometer:micrometer-tracing-bridge-brave'
+	runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
+	
+	// MapStruct for entity mapping
+	implementation 'org.mapstruct:mapstruct:1.5.3.Final'
+	annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.3.Final'
+	annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+	
+	// Lombok for reducing boilerplate code
+	compileOnly 'org.projectlombok:lombok:1.18.24'
+	annotationProcessor 'org.projectlombok:lombok:1.18.24'
+	
+	// Test dependencies
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'io.projectreactor:reactor-test'
+	testImplementation 'org.testcontainers:mongodb'
+	testImplementation 'org.testcontainers:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+dependencyManagement {
+	imports {
+		mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+	}
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
