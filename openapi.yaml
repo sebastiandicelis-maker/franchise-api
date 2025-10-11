@@ -1,0 +1,348 @@
+openapi: 3.0.3
+info:
+  title: Franchise API
+  description: API for managing franchises, branches, and products
+  version: 1.0.0
+  
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+tags:
+  - name: Franchises
+    description: Operations related to franchise management
+  - name: Branches
+    description: Operations related to branch management
+  - name: Products
+    description: Operations related to product management
+
+paths:
+  /api/v1/franchises:
+    post:
+      tags:
+        - Franchises
+      summary: Create a new franchise
+      description: Creates a new franchise with the specified name
+      operationId: createFranchise
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Name of the franchise
+                  example: "My Franchise"
+              required:
+                - name
+      responses:
+        '201':
+          description: Franchise successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FranchiseResponse'
+        '400':
+          description: Invalid data or franchise already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/franchises/{franchiseId}/name:
+    put:
+      tags:
+        - Franchises
+      summary: Update franchise name
+      description: Updates the name of an existing franchise
+      operationId: updateFranchiseName
+      parameters:
+        - name: franchiseId
+          in: path
+          required: true
+          description: ID of the franchise to update
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: New franchise name
+                  example: "New Name"
+              required:
+                - name
+      responses:
+        '200':
+          description: Name successfully updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FranchiseResponse'
+        '404':
+          description: Franchise not found
+
+  /api/v1/franchises/{franchiseId}/top-stock-products:
+    get:
+      tags:
+        - Franchises
+      summary: Get top stock products
+      description: Retrieves products with highest stock across all branches in the franchise
+      operationId: getTopStockProducts
+      parameters:
+        - name: franchiseId
+          in: path
+          required: true
+          description: ID of the franchise
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of products with highest stock
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TopStockProductResponse'
+
+  /api/v1/franchises/{franchiseId}/branches:
+    post:
+      tags:
+        - Branches
+      summary: Add branch to franchise
+      description: Creates a new branch and associates it with a franchise
+      operationId: addBranchToFranchise
+      parameters:
+        - name: franchiseId
+          in: path
+          required: true
+          description: ID of the franchise
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Name of the branch
+                  example: "Downtown Branch"
+              required:
+                - name
+      responses:
+        '201':
+          description: Branch successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BranchResponse'
+
+  /api/v1/branches/{branchId}/name:
+    put:
+      tags:
+        - Branches
+      summary: Update branch name
+      description: Updates the name of an existing branch
+      operationId: updateBranchName
+      parameters:
+        - name: branchId
+          in: path
+          required: true
+          description: ID of the branch to update
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: New branch name
+                  example: "New Branch Name"
+              required:
+                - name
+      responses:
+        '200':
+          description: Name successfully updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BranchResponse'
+
+  /api/v1/branches/{branchId}/products:
+    post:
+      tags:
+        - Products
+      summary: Add product to branch
+      description: Creates a new product and associates it with a branch
+      operationId: addProductToBranch
+      parameters:
+        - name: branchId
+          in: path
+          required: true
+          description: ID of the branch
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Name of the product
+                  example: "Product A"
+                stock:
+                  type: integer
+                  description: Initial stock quantity
+                  example: 100
+              required:
+                - name
+                - stock
+      responses:
+        '201':
+          description: Product successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+
+components:
+  schemas:
+    FranchiseResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier of the franchise
+        name:
+          type: string
+          description: Name of the franchise
+        branchIds:
+          type: array
+          items:
+            type: string
+          description: List of branch IDs associated with this franchise
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update timestamp
+
+    BranchResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier of the branch
+        name:
+          type: string
+          description: Name of the branch
+        franchiseId:
+          type: string
+          description: ID of the parent franchise
+        productIds:
+          type: array
+          items:
+            type: string
+          description: List of product IDs in this branch
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update timestamp
+
+    ProductResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier of the product
+        name:
+          type: string
+          description: Name of the product
+        stock:
+          type: integer
+          description: Current stock quantity
+        branchId:
+          type: string
+          description: ID of the branch where this product is located
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update timestamp
+
+    TopStockProductResponse:
+      type: object
+      properties:
+        branchId:
+          type: string
+          description: ID of the branch
+        branchName:
+          type: string
+          description: Name of the branch
+        productId:
+          type: string
+          description: ID of the product
+        productName:
+          type: string
+          description: Name of the product
+        stock:
+          type: integer
+          description: Current stock quantity
+
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Error code
+        message:
+          type: string
+          description: Error message
+        timestamp:
+          type: string
+          format: date-time
+          description: Time when the error occurred
+        path:
+          type: string
+          description: Request path that generated the error
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                description: Field that caused the error
+              message:
+                type: string
+                description: Detailed error message
+              rejectedValue:
+                type: object
+                description: Value that was rejected
