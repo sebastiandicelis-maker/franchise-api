@@ -100,7 +100,7 @@ The application follows **Clean Architecture** principles with clear separation 
 
 4. **Access the services**
    - API Base URL: http://localhost:8080/api/v1
-   - Swagger UI: http://localhost:8080/swagger-ui.html
+   - Swagger UI: http://localhost:8080/swagger-ui.html and openpi.yaml
    - Health Check: http://localhost:8080/actuator/health
    - Metrics: http://localhost:8080/actuator/prometheus
 
